@@ -15,7 +15,7 @@ cd quantlab
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run app.py --server.address localhost
 ```
 
 **macOS / Linux**
@@ -25,16 +25,27 @@ cd quantlab
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run app.py --server.address localhost
 ```
 
-Streamlit opens the app at http://localhost:8501. It needs an internet connection to download prices from Yahoo Finance. Prices are cached for six hours.
+Streamlit opens the app at http://localhost:8501. `--server.address localhost` keeps it reachable only from your computer; without it, other devices on your network can open it too. It needs an internet connection to download prices from Yahoo Finance. Prices are cached for six hours.
 
 To run the tests:
 
 ```bash
 pytest
 ```
+
+## Put it online
+
+Streamlit apps need a server that stays running, so serverless hosts such as Vercel or Netlify can't run them. [Streamlit Community Cloud](https://share.streamlit.io) is free and deploys straight from this repo:
+
+1. Sign in at share.streamlit.io with GitHub.
+2. Create app, then "Deploy a public app from GitHub".
+3. Repository `saksham7saxena/quantlab`, branch `main`, main file `app.py`. Under Advanced settings, pick Python 3.12.
+4. Deploy. Every push to `main` updates the app.
+
+The app needs no secrets. Prices come from Yahoo Finance, which sometimes limits requests from shared cloud servers. If a ticker won't load, wait a minute and try again.
 
 ## What it does
 
@@ -147,5 +158,5 @@ assets/favicon.png        browser tab icon
 - No short selling, leverage, borrowing costs, taxes or dividends paid in cash. Dividends are already reflected in the adjusted prices.
 - A ticker needs at least 100 trading days of history, and a range at least 60.
 - Yahoo Finance data is free and occasionally has gaps or revisions. If the market is open, the latest bar may be incomplete.
-- The app listens on localhost only. Change `server.address` in `.streamlit/config.toml` if you need it on your network.
+- Run locally with `--server.address localhost` to keep the app on your computer.
 - Results describe the past. They don't predict future returns and aren't investment advice.

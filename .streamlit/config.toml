@@ -26,7 +26,8 @@ secondaryBackgroundColor = "#f6f9fc"
 
 [server]
 headless = true
-address = "localhost"  # only reachable from this computer
+# No server.address here: hosts such as Streamlit Community Cloud need the default.
+# Run locally with --server.address localhost (see README) to keep the app on this computer.
 
 [browser]
 gatherUsageStats = false
