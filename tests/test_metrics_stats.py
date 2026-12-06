@@ -235,6 +235,12 @@ def test_ticker_picker_resolves_names_and_symbols():
     assert tickers.resolve(" pltr ") == "PLTR"
     assert tickers.resolve(tickers.label("VOO")) == "VOO"
     assert tickers.resolve("memory") == "DRAM"
-    assert tickers.resolve("brk-b") == "BRK-B"  # not listed: passed through as typed
-    assert tickers.label("VOO").startswith("VOO")
+    assert tickers.resolve("berkshire") == "BRK-B"
+    assert tickers.resolve("shop") == "SHOP"
+    assert tickers.resolve("zzzz") == "ZZZZ"  # not listed: passed through as typed
+    assert tickers.label("VOO") == "Vanguard S&P 500 (VOO)"
     assert {"VOO", "META", "AMZN", "UBER", "SCHD", "DRAM", "VXUS"} <= set(tickers.OPTIONS)
+    assert len(tickers.STOCKS) >= 50 and len(tickers.FUNDS) >= 25
+    assert [g["title"] for g in tickers.groups()] == ["Popular stocks", "Popular funds"]
+    assert tickers.tidy_name("SHOPIFY INC", "Shopify Inc.") == "Shopify Inc."
+    assert tickers.tidy_name("HDFC BANK LTD", None) == "HDFC BANK LTD"

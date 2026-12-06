@@ -11,27 +11,86 @@ STOCKS = {
     "AAPL": "Apple",
     "MSFT": "Microsoft",
     "AMZN": "Amazon",
-    "META": "Meta",
     "GOOGL": "Alphabet (Google)",
+    "META": "Meta Platforms",
     "TSLA": "Tesla",
     "AVGO": "Broadcom",
+    "BRK-B": "Berkshire Hathaway",
+    "JPM": "JPMorgan Chase",
+    "LLY": "Eli Lilly",
+    "V": "Visa",
+    "MA": "Mastercard",
     "NFLX": "Netflix",
+    "COST": "Costco",
+    "WMT": "Walmart",
+    "ORCL": "Oracle",
     "AMD": "AMD",
     "PLTR": "Palantir",
     "UBER": "Uber",
-    "JPM": "JPMorgan Chase",
-    "COST": "Costco",
+    "TSM": "TSMC",
+    "ASML": "ASML",
+    "MU": "Micron",
+    "QCOM": "Qualcomm",
+    "INTC": "Intel",
+    "CRM": "Salesforce",
+    "ADBE": "Adobe",
+    "IBM": "IBM",
+    "SHOP": "Shopify",
+    "PYPL": "PayPal",
+    "COIN": "Coinbase",
+    "ABNB": "Airbnb",
+    "SPOT": "Spotify",
+    "DIS": "Disney",
+    "NKE": "Nike",
+    "SBUX": "Starbucks",
+    "MCD": "McDonald's",
+    "KO": "Coca-Cola",
+    "PEP": "PepsiCo",
+    "PG": "Procter & Gamble",
+    "HD": "Home Depot",
+    "JNJ": "Johnson & Johnson",
+    "UNH": "UnitedHealth",
+    "ABBV": "AbbVie",
+    "NVO": "Novo Nordisk",
+    "BAC": "Bank of America",
+    "GS": "Goldman Sachs",
+    "XOM": "Exxon Mobil",
+    "CVX": "Chevron",
+    "BA": "Boeing",
 }
 
 FUNDS = {
-    "VOO": "Vanguard S&P 500 ETF",
+    "VOO": "Vanguard S&P 500",
+    "IVV": "iShares Core S&P 500",
+    "VTI": "Vanguard Total US Stock Market",
     "QQQ": "Invesco QQQ (Nasdaq-100)",
-    "VTI": "Vanguard Total US Stock Market ETF",
-    "VXUS": "Vanguard Total International Stock ETF",
-    "VT": "Vanguard Total World Stock ETF",
-    "SCHD": "Schwab US Dividend Equity ETF",
-    "SMH": "VanEck Semiconductor ETF",
-    "DRAM": "Roundhill Memory ETF",
+    "QQQM": "Invesco Nasdaq-100",
+    "DIA": "SPDR Dow Jones Industrial Average",
+    "IWM": "iShares Russell 2000 (small companies)",
+    "VUG": "Vanguard Growth",
+    "VTV": "Vanguard Value",
+    "SCHD": "Schwab US Dividend Equity",
+    "VIG": "Vanguard Dividend Appreciation",
+    "VYM": "Vanguard High Dividend Yield",
+    "VGT": "Vanguard Information Technology",
+    "XLK": "Technology Select Sector SPDR",
+    "XLF": "Financial Select Sector SPDR",
+    "XLE": "Energy Select Sector SPDR",
+    "XLV": "Health Care Select Sector SPDR",
+    "SMH": "VanEck Semiconductor",
+    "SOXX": "iShares Semiconductor",
+    "DRAM": "Roundhill Memory",
+    "ARKK": "ARK Innovation",
+    "VXUS": "Vanguard Total International Stock",
+    "VEA": "Vanguard Developed Markets",
+    "VWO": "Vanguard Emerging Markets",
+    "VT": "Vanguard Total World Stock",
+    "INDA": "iShares MSCI India",
+    "VNQ": "Vanguard Real Estate",
+    "BND": "Vanguard Total Bond Market",
+    "TLT": "iShares 20+ Year Treasury Bond",
+    "GLD": "SPDR Gold Shares",
+    "IBIT": "iShares Bitcoin Trust",
 }
 
 NAMES = {**STOCKS, **FUNDS}
@@ -39,14 +98,28 @@ OPTIONS = list(NAMES)
 DEFAULT = "NVDA"
 
 
-def label(ticker: str, found: dict | None = None) -> str:
-    """How a ticker reads in the picker: symbol first so it never gets cut off; search matches either.
+def kind(ticker: str) -> str:
+    return "ETF" if ticker in FUNDS else "Stock"
 
-    ``found`` holds names learned from searches, for tickers outside the list.
-    """
+
+def name(ticker: str, found: dict | None = None) -> str:
+    """The short name for a listed ticker, or one learned from a search; empty if unknown."""
+    return NAMES.get(ticker) or (found or {}).get(ticker, "")
+
+
+def label(ticker: str, found: dict | None = None) -> str:
+    """How a ticker reads in plain text: "Nvidia (NVDA)"."""
     t = str(ticker).strip().upper()
-    name = NAMES.get(t) or (found or {}).get(str(ticker).strip())
-    return f"{t} · {name}" if name else t
+    n = name(t, found)
+    return f"{n} ({t})" if n else t
+
+
+def groups() -> list[dict]:
+    """The picker's lists before anything is typed."""
+    return [
+        {"title": "Popular stocks", "items": [{"symbol": s, "name": n, "kind": "Stock"} for s, n in STOCKS.items()]},
+        {"title": "Popular funds", "items": [{"symbol": s, "name": n, "kind": "ETF"} for s, n in FUNDS.items()]},
+    ]
 
 
 def curated(text) -> str | None:
@@ -79,11 +152,24 @@ def resolve(text) -> str:
 KINDS = {"EQUITY": "Stock", "ETF": "ETF", "MUTUALFUND": "Fund"}
 
 
-def search(query: str, limit: int = 6) -> list[dict]:
+def tidy_name(short: str | None, long: str | None) -> str:
+    """Yahoo's shortname is sometimes all capitals ("SHOPIFY INC"); prefer the longname then."""
+    short, long = (short or "").strip(), (long or "").strip()
+    if short and not short.isupper():
+        return short
+    if long and not long.isupper():
+        return long
+    text = short or long
+    return " ".join(w.capitalize() if len(w) > 4 and w.isalpha() else w for w in text.split())
+
+
+def search(query: str, limit: int = 8) -> list[dict]:
     """Look a company name or symbol up on Yahoo Finance. Returns stocks, ETFs and funds, best match first."""
     import yfinance as yf
 
-    quotes = yf.Search(query, max_results=12, news_count=0, lists_count=0, enable_fuzzy_query=True,
+    from . import fmt
+
+    quotes = yf.Search(query, max_results=15, news_count=0, lists_count=0, enable_fuzzy_query=True,
                        raise_errors=False).quotes
     found = []
     for q in quotes:
@@ -91,6 +177,6 @@ def search(query: str, limit: int = 6) -> list[dict]:
         symbol = q.get("symbol")
         if not kind or not symbol:
             continue
-        found.append({"symbol": symbol, "name": q.get("shortname") or q.get("longname") or symbol,
-                      "exchange": q.get("exchDisp", ""), "kind": kind})
+        found.append({"symbol": symbol, "name": tidy_name(q.get("shortname"), q.get("longname")) or symbol,
+                      "exchange": fmt.exchange(q.get("exchDisp", "")), "kind": kind})
     return found[:limit]

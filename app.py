@@ -20,7 +20,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-from quantlab import brand, data, fmt, stats, tickers, ui  # noqa: E402
+from quantlab import brand, data, fmt, picker, stats, tickers, ui  # noqa: E402
 from quantlab import theme as t  # noqa: E402
 from quantlab.backtest import CostModel  # noqa: E402
 from quantlab.guide import PARAM_HELP, TIPS  # noqa: E402
@@ -74,41 +74,38 @@ def search_tickers(query: str) -> list[dict]:
         return []
 
 
-def resolve_ticker(raw) -> tuple[str, list[dict]]:
-    """A listed ticker if the text matches one; otherwise Yahoo's best match, plus the other matches."""
-    text = str(raw or "").strip()
-    known = tickers.curated(text)
-    if known:
-        return known, []
-    matches = search_tickers(text) if text else []
-    if matches:
-        return matches[0]["symbol"], matches
-    return text.upper(), []
+PICKER = "ticker_picker"
 
 
-def _remember(symbol: str, matches: list[dict]) -> None:
+def _on_ticker_query() -> None:
+    st.session_state["ticker_query"] = picker.query_typed(PICKER)
+
+
+def _on_ticker_pick() -> None:
     ss = st.session_state
-    ss["found"] = {**ss.get("found", {}), **{m["symbol"]: m["name"] for m in matches}}
-    ss["extra_tickers"] = [symbol, *[x for x in ss.get("extra_tickers", []) if x != symbol]][:8]
+    pick = picker.picked(PICKER)
+    symbol = str(pick.get("symbol") or "").strip().upper()
+    if not symbol:
+        return
+    if pick.get("name") and symbol not in tickers.NAMES:
+        ss["found"] = {**ss.get("found", {}), symbol: str(pick["name"])}
+    ss["ticker"], ss["ticker_query"], ss["ticker_picked"] = symbol, "", True
 
 
-def _tidy_pick() -> None:
-    """After someone types a name, show the ticker it found instead of the raw text."""
+@st.fragment
+def ticker_picker() -> None:
+    """The search box. Typing reruns only this part of the page; picking reruns everything."""
     ss = st.session_state
-    symbol, matches = resolve_ticker(ss.get("ticker"))
-    if matches:
-        _remember(symbol, matches)
-    if symbol:
-        ss["ticker"] = symbol
-
-
-def _pick_match() -> None:
-    """Switch to another search match: it becomes the picker's value."""
-    ss = st.session_state
-    if ss.get("other_match"):
-        _remember(ss["other_match"], [])
-        ss["ticker"] = ss["other_match"]
-    ss["other_match"] = None
+    query = ss.get("ticker_query", "")
+    symbol = ss["ticker"]
+    picker.render(
+        PICKER,
+        selected={"symbol": symbol, "name": tickers.name(symbol, ss.get("found")) or symbol},
+        groups=tickers.groups(), query=query, results=search_tickers(query) if query else [],
+        on_query=_on_ticker_query, on_pick=_on_ticker_pick,
+    )
+    if ss.pop("ticker_picked", False):
+        st.rerun()
 
 
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
@@ -218,26 +215,8 @@ def sidebar() -> Setup:
         ui.render(brand.lockup_html())
 
         _step(1, "Stock or fund")
-        # Tickers found by search stay in the list, so they can be picked again.
-        extra = [x for x in [*ss.get("extra_tickers", []), ss["ticker"]] if x and x not in tickers.OPTIONS]
-        raw_ticker = st.selectbox(
-            "Stock or fund", options=[*tickers.OPTIONS, *dict.fromkeys(extra)],
-            format_func=lambda x: tickers.label(x, ss.get("found")), key="ticker", accept_new_options=True,
-            on_change=_tidy_pick, label_visibility="collapsed",
-        )
-        symbol, matches = resolve_ticker(raw_ticker)
-        if matches:
-            top = matches[0]
-            ui.render(f'<div class="ql-hint ql-found"><span class="ql-found-k">Found</span> '
-                      f'<b>{ui.esc(top["name"])}</b> · {ui.esc(top["symbol"])}'
-                      + (f' · {ui.esc(top["exchange"])}' if top["exchange"] else "") + "</div>")
-            others = {m["symbol"]: m for m in matches[1:5]}
-            if others:
-                st.pills("Other matches", list(others), key="other_match", on_change=_pick_match,
-                         format_func=lambda x: f"{x} · {others[x]['exchange']}" if others[x]["exchange"] else x,
-                         help="Not the one you meant? Pick another listing.")
-        else:
-            ui.render('<div class="ql-hint">Pick one, or type any company or ticker and press Enter.</div>')
+        with st.container(key="picker"):
+            ticker_picker()
 
         _step(2, "Trading rule")
         key = st.selectbox("Trading rule", options=list(STRATEGIES), format_func=lambda k: STRATEGIES[k].label,
@@ -253,7 +232,7 @@ def sidebar() -> Setup:
                   + (f'<p class="ql-rule">{ui.esc(rule)}</p>' if rule else "") + "</div>")
         edited = any(ss[w] != v for w, v in PARAM_DEFAULTS[key].items())
         if PARAM_DEFAULTS[key]:
-            with st.expander("Adjust the rule" + (" · edited" if edited else ""), key="exp_rule",
+            with st.expander("Adjust the rule" + (" (edited)" if edited else ""), key="exp_rule",
                              icon=":material/tune:"):
                 _rule_inputs(key)
                 if edited:
@@ -264,8 +243,8 @@ def sidebar() -> Setup:
 
         _step(3, "Your money")
         st.number_input("Starting amount ($)", 100.0, 1e9, step=1_000.0, format="%.0f", key="capital",
-                        help="How much money the strategy starts with. Buy and hold and the monthly SIP start with the same.")
-        costs_label = f"Trading costs · {ss.commission:.2f}% + {ss.slippage:.2f}%"
+                        help="What the strategy starts with. The monthly SIP and buy and hold get the same.")
+        costs_label = f"Trading costs ({ss.commission:.2f}% + {ss.slippage:.2f}%)"
         with st.expander(costs_label, key="exp_costs", icon=":material/receipt_long:"):
             st.number_input("Fee per trade (%)", 0.0, 2.0, step=0.01, format="%.2f", key="commission",
                             help=TIPS["commission"])
@@ -274,7 +253,7 @@ def sidebar() -> Setup:
             st.number_input("Cash interest rate (% a year)", 0.0, 20.0, step=0.25, key="rf", help=TIPS["risk_free"])
 
     costs = CostModel(commission_bps=ss.commission * 100, fixed_fee=ss.fee, slippage_bps=ss.slippage * 100)
-    return Setup(symbol, strategy, float(ss.capital), costs, ss.rf / 100, error)
+    return Setup(ss["ticker"], strategy, float(ss.capital), costs, ss.rf / 100, error)
 
 
 # ------------------------------------------------------------------ header, navigation, filters
@@ -286,11 +265,14 @@ def header(h: data.History) -> None:
     change, pct = last - prev, last / prev - 1
     kind = "gain" if change > 0 else "loss" if change < 0 else ""
     arrow = "▲" if change > 0 else "▼" if change < 0 else ""
-    meta = " · ".join(x for x in (h.listing.kind, h.listing.exchange) if x)
     cur = h.listing.currency
+    # "Stock on Nasdaq", and the currency when it isn't dollars.
+    meta = ui.esc(h.listing.kind) + (f" on <b>{ui.esc(h.listing.exchange)}</b>" if h.listing.exchange else "")
+    if cur and cur != "USD":
+        meta += f", prices in {ui.esc(cur)}"
     ui.render(
         f'<div class="ql-head"><div class="ql-head-id">'
-        f'<div class="ql-head-meta"><span class="ql-chip">{ui.esc(h.listing.ticker)}</span>{ui.esc(meta)}</div>'
+        f'<div class="ql-head-meta"><span class="ql-chip">{ui.esc(h.listing.ticker)}</span><span>{meta}</span></div>'
         f'<div class="ql-head-name" role="heading" aria-level="1">{ui.esc(h.listing.name)}</div></div>'
         f'<div class="ql-head-quote"><div class="ql-head-price">{fmt.price(last, cur)}</div>'
         f'<div class="ql-head-move"><span class="ql-move {kind}">{arrow} {fmt.price(abs(change), cur)} '
@@ -351,8 +333,8 @@ def time_filter(prices: pd.DataFrame, with_compare: bool = False) -> tuple[pd.Ti
 
 
 def footer() -> None:
-    ui.render('<div class="ql-footer">Prices from Yahoo Finance, adjusted for splits and dividends. QuantLab shows '
-              "what a rule would have done in the past. It can't predict the future and isn't investment advice.</div>")
+    ui.render('<div class="ql-footer">Prices from Yahoo Finance, adjusted for splits and dividends. Results show '
+              "the past. They can't predict the future and aren't investment advice.</div>")
 
 
 # ------------------------------------------------------------------ page
@@ -378,7 +360,7 @@ def main() -> None:
         footer()
         return
 
-    st.session_state.setdefault("compare", "hold")
+    st.session_state.setdefault("compare", "sip")
     start, end = time_filter(history.prices, with_compare=view == "results")
     try:
         data.slice_range(history.prices, start, end)

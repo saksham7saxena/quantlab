@@ -84,11 +84,9 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {{ font-si
   font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex: none; }}
 .ql-step-t {{ color: var(--ink); font-size: 14px; font-weight: 500; }}
 .ql-hint {{ color: var(--mute); font-size: 12px; line-height: 1.4; margin-top: -6px; }}
-.ql-found {{ color: var(--ink-2); }}
-.ql-found b {{ font-weight: 500; color: var(--ink); }}
-.ql-found-k {{ color: var(--gain); font-weight: 500; }}
-section[data-testid="stSidebar"] button[data-variant="pills"] {{ min-height: 26px; padding: 2px 10px; border-radius: 999px; }}
-section[data-testid="stSidebar"] button[data-variant="pills"] p {{ font-size: 12px; }}
+/* The stock picker's list floats over the steps below it, and stays solid while a search runs. */
+.st-key-picker {{ position: relative; z-index: 30; }}
+.st-key-picker, .st-key-picker * {{ opacity: 1 !important; overflow: visible; }}
 
 .ql-param-h {{ color: var(--ink); font-size: 12.5px; font-weight: 500; margin: 10px 0 -4px; padding-top: 10px;
   border-top: 1px solid var(--line); }}
@@ -99,6 +97,7 @@ section[data-testid="stSidebar"] button[data-variant="pills"] p {{ font-size: 12
 /* ---------- Page header: what you're looking at ---------- */
 .ql-head {{ display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 4px 0 22px; }}
 .ql-head-meta {{ display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; margin-bottom: 10px; }}
+.ql-head-meta b {{ color: var(--ink-2); font-weight: 500; }}
 .ql-chip {{ color: var(--primary-deep); background: var(--tint); border: 1px solid var(--tint-line); border-radius: 6px;
   font-size: 12px; font-weight: 500; letter-spacing: 0.3px; padding: 2px 8px; }}
 .ql-head-name {{ color: var(--ink); font-size: 32px; font-weight: 300; letter-spacing: -0.64px; line-height: 1.15; }}

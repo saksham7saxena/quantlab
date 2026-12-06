@@ -53,14 +53,14 @@ def _orders(run: StrategyRun, ticker: str, strategy, prefix: str = "$") -> None:
         {"label": "Buys", "value": f"{len(buys):,}", "sub": f"{fmt.money(buys['value'].sum())} put in",
          "help": TIPS["orders"]},
         {"label": "Sales", "value": f"{len(sells):,}", "sub": f"{fmt.money(sells['value'].sum())} taken out",
-         "help": "Includes selling what's left at the close on the last day, so the result counts every dollar."},
+         "help": "Includes selling what's left at the last day's close."},
         {"label": "Profit", "value": fmt.money(profit, signed=True), "color": t.signed_color(profit),
          "sub": "After all fees"},
         {"label": "Fees paid", "value": fmt.money(orders["costs"].sum()), "sub": "Commission plus slippage",
          "help": TIPS["fees"]},
     ])
-    ui.section("Every buy and sale", "Each order fills at the open the day after the signal. Whatever is "
-                                     "still held on the last day is sold at that day's close.")
+    ui.section("Every buy and sale", "Orders fill at the next day's open. Anything still held is sold at "
+                                     "the last day's close.")
     frame = pd.DataFrame({
         "Date": orders["date"], "Action": orders["side"].map({"Buy": "Buy", "Sell": "Sell"}),
         "Shares": orders["shares"], "Price": orders["price"], "Amount": orders["value"], "Fees": orders["costs"],
@@ -117,15 +117,15 @@ def render(run: StrategyRun, ticker: str, strategy, prefix: str = "$") -> None:
         {"label": "Trades", "value": f"{len(trades):,}", "sub": f"{wins} made money, {len(trades) - wins} lost",
          "help": TIPS["trades"]},
         {"label": "Total profit", "value": fmt.money(total, signed=True), "color": t.signed_color(total),
-         "sub": "All trades added up, after fees", "help": "What every trade made or lost, added up after fees."},
+         "sub": "All trades, after fees"},
         {"label": "Best trade", "value": fmt.pct(best["return_pct"], 1, signed=True),
          "color": t.signed_color(best["return_pct"]), "sub": when(best)},
         {"label": "Worst trade", "value": fmt.pct(worst["return_pct"], 1, signed=True),
          "color": t.signed_color(worst["return_pct"]), "sub": when(worst)},
     ])
 
-    ui.section("Every trade", "Each buy fills at the open the day after the signal, and so does each sell. "
-                              "A trade still open on the last day is sold at that day's close.")
+    ui.section("Every trade", "Buys and sells fill at the next day's open. A trade still open at the end "
+                              "is sold at the last day's close.")
     frame = _display_frame(trades)
     st.dataframe(
         frame.style.map(_color, subset=["Profit", "Return"]),

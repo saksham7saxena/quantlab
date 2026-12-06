@@ -12,7 +12,7 @@ from .metrics import Metrics, compute_metrics
 
 MIN_PART_BARS = 20  # each half of the fresh-data test needs about a month
 
-COMPARISONS = {"hold": "Buy and hold", "sip": "Monthly SIP"}
+COMPARISONS = {"sip": "Monthly SIP", "hold": "Buy and hold"}  # the SIP is the main yardstick, so it comes first
 
 
 @dataclass

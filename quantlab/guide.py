@@ -184,52 +184,49 @@ PARAM_HELP = {
 TIPS = {
     "final_value": "What your starting money would be worth at the end, after all fees.",
     "total_return": "How much your money grew or shrank over the whole period, after fees.",
-    "max_drawdown": "The biggest fall from a high point to a later low. It shows the worst stretch "
-                    "you would have had to sit through.",
-    "win_rate": "The share of trades that made money after fees. A strategy can win less than half "
-                "its trades and still make money, if the wins are bigger than the losses.",
+    "max_drawdown": "The biggest fall from a high to a later low: the worst stretch you'd have sat through.",
+    "win_rate": "The share of trades that made money after fees. A rule can win under half its trades "
+                "and still profit if the wins are bigger.",
     "trades": "How many times the strategy bought and later sold. Each round trip pays fees twice.",
     "cagr": "The steady yearly growth rate that would give the same end result. Also called CAGR.",
-    "sharpe": "Return per unit of risk. Above 1 is good, above 2 is excellent, below 0 lost money. "
-              "It lets you compare a calm strategy with a bumpy one.",
+    "sharpe": "Return per unit of risk, so a calm strategy can be compared with a bumpy one. "
+              "Above 1 is good, above 2 excellent, below 0 lost money.",
     "exposure": "The share of days the strategy owned the stock. The rest of the time it was in cash.",
     "fees": "Commission plus slippage, paid on every buy and every sell.",
-    "buy_and_hold": "The simplest strategy: buy on day one and never sell. Any strategy should beat "
-                    "this to be worth the effort.",
-    "sip": "A systematic investment plan: split your starting money evenly over the months in the range "
-           "and invest one slice on the first trading day of each month, whatever the price. Also called "
-           "dollar-cost averaging. The money waiting to be invested sits in cash.",
-    "compare": "Buy and hold puts all the money in on day one. A monthly SIP feeds it in evenly over the "
-               "range. A trading rule is only worth the effort if it beats the simple choice.",
+    "buy_and_hold": "The simplest strategy: buy on day one and never sell.",
+    "sip": "A systematic investment plan: your money split evenly over the months in the range, one slice "
+           "invested on each month's first trading day, whatever the price. Also called dollar-cost averaging. "
+           "Money waiting to go in sits in cash.",
+    "compare": "A monthly SIP feeds the money in evenly over the range. Buy and hold puts it all in on day one. "
+               "A rule is only worth it if it beats the simple choice.",
     "orders": "How many times the rule bought or sold. Rules that scale in and out trade part of the "
               "money each time.",
-    "time_range": "The stretch of history to test on. Each test starts in cash with your starting "
-                  "amount on the first day. Longer ranges include more ups and downs, so they're a "
-                  "tougher and fairer test.",
+    "time_range": "The stretch of history to test on. Each test starts in cash on the first day. "
+                  "Longer ranges hold more ups and downs, so they're a fairer test.",
     "fresh_test": "Settings that look great on one stretch of history often fail on the next. This "
                   "splits your range in two and tests each part on its own.",
-    "commission": "What your broker charges per trade, as a percentage of the trade. Many brokers "
-                  "charge zero today, but larger trades often pay 0.01% to 0.1%.",
+    "commission": "What your broker charges per trade, as a percentage. Many charge zero, but larger "
+                  "trades often pay 0.01% to 0.1%.",
     "slippage": "The gap between the price you see and the price you get. Buys fill slightly "
                 "higher and sells slightly lower.",
     "fixed_fee": "A flat dollar charge on every buy and every sell, on top of the percentage.",
     "risk_free": "What cash would earn risk-free, such as a savings account. Used only for the Sharpe ratio.",
-    "volatility": "How much the price usually swings in a year. 50% means a typical year could "
-                  "see the price 50% higher or lower than expected. A broad index fund is usually 15% to 20%.",
+    "volatility": "How much the price usually swings in a year. A broad index fund is usually 15% to 20%.",
     "rsi": "Relative Strength Index, 0 to 100. Below 30 is often called oversold, above 70 overbought.",
 }
 
 GLOSSARY = [
     ("Backtest", "Replaying a trading rule on past prices to see what it would have done. It shows "
                  "the past, not the future."),
+    ("Monthly SIP", TIPS["sip"]),
     ("Buy and hold", TIPS["buy_and_hold"]),
     ("Total return", TIPS["total_return"]),
     ("Average yearly return", TIPS["cagr"]),
     ("Biggest drop", "Also called maximum drawdown. " + TIPS["max_drawdown"]),
     ("Sharpe ratio", TIPS["sharpe"]),
     ("Win rate", TIPS["win_rate"]),
-    ("Moving average", "The average closing price over the last N days, updated daily. It smooths "
-                       "out the noise so the trend is easier to see."),
+    ("Moving average", "The average close over the last N days, updated daily. It smooths out noise "
+                       "so the trend is easier to see."),
     ("Volatility", TIPS["volatility"]),
     ("Slippage", TIPS["slippage"]),
     ("Overfitting", "Tuning settings until a strategy looks great on past data, by fitting noise "

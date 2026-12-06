@@ -63,16 +63,16 @@ def _legend_line(name: str, color: str, dash: str = "solid", width: float = 1.5)
 
 
 def equity_chart(strategy: BacktestResult, bench: BacktestResult, sip: BacktestResult,
-                 compare: str = "hold", log_scale: bool = False) -> go.Figure:
-    """What the starting money was worth each day: the strategy, buy and hold, and a monthly SIP.
+                 compare: str = "sip", log_scale: bool = False) -> go.Figure:
+    """What the starting money was worth each day: the strategy, a monthly SIP, and buy and hold.
 
     The comparison picked in the app draws a little heavier than the other one.
     """
     fig = go.Figure()
     # Comparisons go first so the strategy line draws on top where they overlap;
     # legendrank keeps "Your strategy" first in the legend.
-    for result, name, color, rank, key in ((sip, "Monthly SIP", t.SIP, 3, "sip"),
-                                           (bench, "Buy and hold", t.BENCHMARK, 2, "hold")):
+    for result, name, color, rank, key in ((bench, "Buy and hold", t.BENCHMARK, 3, "hold"),
+                                           (sip, "Monthly SIP", t.SIP, 2, "sip")):
         picked = key == compare
         fig.add_trace(go.Scatter(
             x=result.equity.index, y=result.equity, name=name, mode="lines", legendrank=rank,

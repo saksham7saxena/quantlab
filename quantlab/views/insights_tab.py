@@ -17,8 +17,7 @@ def render(results: dict, ticker: str) -> None:
         ui.card_title(f"How much does {ticker} move in a day?", help=TIPS["volatility"])
         ui.answer(insights.daily_moves(name, d))
         ui.facts([
-            (fmt.pct(d.std, 1), "Typical daily move", "One standard deviation: about two days in three "
-                                                      "move less than this."),
+            (fmt.pct(d.std, 1), "Typical daily move", "About two days in three move less than this."),
             (fmt.pct(d.pct_positive, 0), "Days that closed up", None),
             (fmt.pct(d.best, 1, signed=True), f"Best day, {fmt.date(d.best_date)}", None),
             (fmt.pct(d.worst, 1, signed=True), f"Worst day, {fmt.date(d.worst_date)}", None),
@@ -26,7 +25,7 @@ def render(results: dict, ticker: str) -> None:
         ui.plot(charts.return_histogram(results["daily"]), key="hist_daily")
 
     with ui.card("months"):
-        ui.card_title("Good and bad months", "Return in each calendar month. The latest month may be partial.")
+        ui.card_title("Good and bad months", "Return in each calendar month. The latest may be partial.")
         ui.answer(insights.months(results["monthly_stats"]))
         ui.plot(charts.monthly_heatmap(results["monthly_grid"]), key="heatmap")
 
@@ -37,11 +36,11 @@ def render(results: dict, ticker: str) -> None:
         ui.answer(insights.volatility(results["vol_summary"]))
         ui.plot(charts.volatility_chart(results["rolling_vol"], results["vol_summary"].annualized), key="vol")
 
-    ui.section("Patterns", "Things traders look for. Most of them turn out weaker than they seem.")
+    ui.section("Patterns", "Things traders look for. Most are weaker than they seem.")
     with ui.card("streaks"):
         ui.card_title("Does it bounce back after a losing streak?",
-                      help="Each dot is the share of times the next day closed higher. The thin lines show the "
-                           "range the true figure probably sits in; long streaks are rare, so their range is wide.")
+                      help="Each dot is how often the next day closed higher. The thin lines show where the "
+                           "true figure probably sits; long streaks are rare, so theirs are wide.")
         ui.answer(insights.streaks(results["streaks"], results["streak_base"]))
         ui.plot(charts.streak_chart(results["streaks"], results["streak_base"]), key="streaks")
 
@@ -68,8 +67,8 @@ def render(results: dict, ticker: str) -> None:
 
     ui.section("Today")
     with ui.card("today"):
-        ui.card_title("Where the stock stands today", f"Based on the close on {fmt.date(results['last_date'])}. "
-                      "These describe the present; they don't predict what comes next.")
+        ui.card_title("Where the stock stands today", f"Based on the {fmt.date(results['last_date'])} close. "
+                      "They describe the present, not what comes next.")
         readings = {r.name: r for r in results["current"]}
         items = []
         for key, label in (("Price vs 200-day average", "Price vs. 200-day average"),

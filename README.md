@@ -1,6 +1,6 @@
 # QuantLab
 
-QuantLab lets someone new to trading test classic trading rules on real prices. Pick a stock or fund, pick a rule and a time range, and see whether the rule would have beaten simply buying and holding. Prices are daily, adjusted for splits and dividends, and go back up to eleven years. Every result is explained in plain English, with an info icon on each number.
+QuantLab lets someone new to trading test classic trading rules on real prices. Pick a stock or fund, pick a rule and a time range, and see whether the rule would have beaten investing a fixed amount every month, or simply buying and holding. Prices are daily, adjusted for splits and dividends, and go back up to eleven years. Every result is explained in plain English, with an info icon on each number.
 
 Every number on screen comes from a calculation on the downloaded prices. There is no live trading and no brokerage connection.
 
@@ -40,18 +40,18 @@ pytest
 
 **Sidebar.** Three steps:
 
-1. **Stock or fund.** Pick one of 22 popular tickers (Nvidia, Apple, Amazon, Meta, Uber, VOO, QQQ, VTI, VXUS, SCHD, DRAM and more), or type any company name or ticker and press Enter. Anything outside the list is looked up with Yahoo Finance search, so stocks, ETFs and funds on most exchanges work ("shopify" finds SHOP, "reliance" finds RELIANCE.NS). Other listings it found show as one-click choices under the picker. Prices for non-US listings show in their own currency.
+1. **Stock or fund.** One search box. Opened, it lists 50 popular stocks and 31 popular funds (VOO, QQQ, VTI, SCHD, VXUS, INDA, GLD, DRAM and more). Typing filters that list at once and, after a short pause, searches Yahoo Finance too, so stocks, ETFs and funds on most exchanges show up as you type ("shopify" finds SHOP and SHOP.TO, "reliance" finds RELIANCE.NS). Arrow keys and Enter work. Prices for non-US listings show in their own currency.
 2. **Trading rule.** Pick one of 18 rules. A short card says what it does and exactly when it buys and sells. The settings sit under Adjust the rule, with a reset to the standard settings.
 3. **Your money.** The starting amount. Fees and slippage (in percent), a flat fee and the cash interest rate sit under Trading costs.
 
-**Header and filters.** The header shows the name, ticker, type, exchange and latest close. Below it are four views and a time range: 1Y, 3Y, 5Y, 10Y or Custom (a date slider). A ticker with less than ten years of history offers Max instead of the presets it can't fill. On Results, **Compare with** picks the yardstick: buy and hold, or a monthly SIP.
+**Header and filters.** The header shows the name, ticker, type, exchange and latest close. Below it are four views and a time range: 1Y, 3Y, 5Y, 10Y or Custom (a date slider). A ticker with less than ten years of history offers Max instead of the presets it can't fill. On Results, **Compare with** picks the yardstick: a monthly SIP (the default), or buy and hold.
 
 **The two comparisons.** Both start with the same money and pay the same costs.
-- **Buy and hold** puts everything in at the first open and sells at the last close.
 - **Monthly SIP** splits the money evenly over the calendar months in the range and buys one slice at the open of each month's first trading day, starting on day one. The money waiting to go in sits in cash. This is also called dollar-cost averaging.
+- **Buy and hold** puts everything in at the first open and sells at the last close.
 
 **Results.**
-- The answer first: whether the rule beat the chosen comparison, what the money grew to, and three bars comparing the end values of the rule, buy and hold and the monthly SIP.
+- The answer first: whether the rule beat the chosen comparison, what the money grew to, and three bars comparing the end values of the rule, the monthly SIP and buy and hold.
 - Four numbers: total return, biggest drop, win rate and trades (for rules that scale in and out: buys and sells, and fees).
 - How the money grew, year by year, and the price chart with every buy and sell.
 - Under Go deeper: more numbers, and the fresh-data test, which splits the range 70/30 and tests each part on its own.
@@ -98,7 +98,7 @@ In the dip ladder, each step fires once when the price crosses its level. A buy 
 - Indicators are computed on the whole download, so a 200-day average is ready on the first day of a 5-year range. If a range starts before a rule has enough history, the rule waits in cash and the result says so.
 - The chosen range starts in cash. The fresh-data test cuts it once, in time order, into the first 70% and the last 30% of trading days, and backtests each part separately from cash.
 - Slippage and commission are charged on **both entry and exit**. A position still open on a period's last day is sold at that close, with costs.
-- Buy and hold and the monthly SIP pay the same costs.
+- The monthly SIP and buy and hold pay the same costs.
 - A rule that sizes its position from where it started (the dip ladder) is run from the first day of each range, and again for each part of the fresh-data test.
 
 ## Metrics
@@ -122,11 +122,12 @@ quantlab/
   indicators.py           SMA, EMA, Wilder RSI, MACD, Bollinger bands, channels, ATR, ADX, stochastic, Supertrend
   strategies.py           the 18 strategies (target position per day) and the settings each one offers
   guide.py                beginner text: strategy guide, hover tips, glossary
-  tickers.py              the stock picker's list, name matching and Yahoo Finance search
+  tickers.py              the popular stocks and funds, name matching and Yahoo Finance search
+  picker.py               the search box (a Streamlit v2 component): filters as you type and shows Yahoo matches
   brand.py                the logo (a Q drawn as a coin split by a price line) as SVG and favicon
   backtest.py             event-driven engine (all-in or scaled positions), cost model, buy and hold, monthly SIP
   metrics.py              return, CAGR, Sharpe, drawdown, win rate and more
-  pipeline.py             runs a strategy, buy and hold and the monthly SIP over a range, the fresh-data test, yearly returns
+  pipeline.py             runs a strategy, the monthly SIP and buy and hold over a range, the fresh-data test, yearly returns
   stats.py                distributions, volatility, autocorrelation, streaks, variance ratios, signal study
   insights.py             plain-English explanations built from results
   charts.py               Plotly figures

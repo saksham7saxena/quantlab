@@ -1,6 +1,6 @@
 """Results: the answer first (did it beat the comparison?), then the evidence, then the deeper checks.
 
-The comparison is buy and hold or a monthly SIP, picked in the toolbar.
+The comparison is a monthly SIP or buy and hold, picked in the toolbar.
 """
 
 from __future__ import annotations
@@ -70,15 +70,14 @@ def _hero(run: StrategyRun, strategy, compare: str) -> None:
     s, b = r.strategy_metrics, r.against(compare)[1]
     badge, kind = insights.badge(s, b, compare)
     rows = [("Your strategy", s.final_equity, fmt.money(s.final_equity), t.STRATEGY)]
-    for key in ("hold", "sip"):
+    for key in COMPARISONS:  # monthly SIP first
         m = r.against(key)[1]
         rows.append((COMPARISONS[key], m.final_equity, fmt.money(m.final_equity), COLORS[key]))
     bars = ui.compare_bars(rows)
     orders = len(r.strategy.orders) if is_scaled(strategy) else None
     notes = [insights.ride(s, b, compare, orders)]
     if run.waited and not run.never_ready:
-        notes.append(f"The rule needs some price history before its first signal, so it waited in cash "
-                     f"until {fmt.date(run.ready_date)}.")
+        notes.append(f"It needed more price history, so it waited in cash until {fmt.date(run.ready_date)}.")
     ui.render(
         f'<div class="ql-cq"><div class="ql-hero"><div class="ql-hero-top">{ui.pill(badge, kind)}'
         f'<span class="ql-hero-meta">{ui.esc(strategy.label)}, compared with {insights.NOUN[compare]}</span></div>'
@@ -92,9 +91,9 @@ def _not_enough_history(run: StrategyRun, strategy) -> None:
     ui.render(
         f'<div class="ql-hero"><div class="ql-hero-top">{ui.pill("Not enough history", "")}</div>'
         f'<div class="ql-hero-h" role="heading" aria-level="2">This rule never got a signal</div>'
-        f'<p class="ql-hero-sub">{ui.esc(strategy.label)} needs more days of prices than this one has '
-        f"({len(run.signals):,} trading days so far). Shorten the rule in the sidebar under Adjust the rule, "
-        f"or pick a rule with a shorter window, like RSI oversold bounce.</p></div>"
+        f'<p class="ql-hero-sub">{ui.esc(strategy.label)} needs more history than this range has '
+        f"({len(run.signals):,} trading days). Shorten it under Adjust the rule, or pick a rule with a "
+        f"shorter window, like RSI oversold bounce.</p></div>"
     )
 
 
@@ -111,7 +110,7 @@ def _part(label: str, r: RangeResult, compare: str) -> str:
     )
 
 
-def render(run: StrategyRun, strategy, compare: str = "hold", price_prefix: str = "$") -> None:
+def render(run: StrategyRun, strategy, compare: str = "sip", price_prefix: str = "$") -> None:
     if run.never_ready:
         _not_enough_history(run, strategy)
         return
@@ -123,8 +122,8 @@ def render(run: StrategyRun, strategy, compare: str = "hold", price_prefix: str 
 
     ui.section("Performance")
     with ui.card("equity"):
-        ui.card_title("How your money grew", "Your strategy against putting it all in on day one, "
-                      "and against investing it in equal monthly slices", help=TIPS["compare"])
+        ui.card_title("How your money grew", "Your strategy against investing in equal monthly slices, "
+                      "and against putting it all in on day one", help=TIPS["compare"])
         ui.plot(charts.equity_chart(r.strategy, r.bench, r.sip, compare), key="equity")
     years = yearly_returns(r, compare)
     if len(years) >= 3:
@@ -139,10 +138,9 @@ def render(run: StrategyRun, strategy, compare: str = "hold", price_prefix: str 
         scaled = is_scaled(strategy)
         ui.card_title(
             "When it bought and sold", strategy.rule(),
-            help=("Upward triangles are buys and downward triangles are sales of part of the shares. "
-                  "Hover over any point for the amount." if scaled else
-                  "Upward triangles are buys. Downward triangles are sells: filled green made money, "
-                  "hollow red lost money. Hover over any point for details."),
+            help=("Up triangles are buys, down triangles are partial sales. Hover for the amount." if scaled else
+                  "Up triangles are buys. Down triangles are sells: filled green made money, hollow red lost. "
+                  "Hover for details."),
         )
         ui.plot(charts.signal_chart(r.prices, run.signals, r.strategy.trades, strategy,
                                     orders=r.strategy.orders if scaled else None, prefix=price_prefix),
@@ -155,8 +153,7 @@ def render(run: StrategyRun, strategy, compare: str = "hold", price_prefix: str 
         with st.expander("Fresh-data test", icon=":material/science:"):
             ui.render(
                 f'<p class="ql-answer">{ui.esc(TIPS["fresh_test"])} Each part starts with '
-                f"{fmt.money(s.initial_capital)}. If you change the settings, judge them on the first part "
-                f"and use the last part as the test.</p>"
+                f"{fmt.money(s.initial_capital)}. Tune settings on the first part; the last part is the test.</p>"
                 f'<div class="ql-parts">{_part("First 70% of days", run.first_part, compare)}'
                 f'{_part("Last 30% of days", run.last_part, compare)}</div>'
                 f'<p class="ql-answer ql-after">'

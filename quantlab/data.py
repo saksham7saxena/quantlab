@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from . import fmt
+
 LOOKBACK_YEARS = 11  # ten years to test, plus a year so long averages are ready on the first day
 MIN_BARS = 100  # about five months of trading days
 MIN_RANGE_BARS = 60  # shortest time range worth testing, about three months
@@ -20,8 +22,6 @@ _TICKER_RE = re.compile(r"^\^?[A-Z0-9][A-Z0-9.\-=]{0,14}$")
 _PRICE_COLUMNS = ["Open", "High", "Low", "Close", "Volume"]
 _KINDS = {"EQUITY": "Stock", "ETF": "ETF", "MUTUALFUND": "Fund", "INDEX": "Index", "CRYPTOCURRENCY": "Crypto",
           "CURRENCY": "Currency", "FUTURE": "Future"}
-_EXCHANGES = {"NasdaqGS": "Nasdaq", "NasdaqGM": "Nasdaq", "NasdaqCM": "Nasdaq", "NYSEArca": "NYSE Arca",
-              "Cboe US": "Cboe", "NYSE American": "NYSE American"}
 
 
 class DataError(Exception):
@@ -84,7 +84,7 @@ def listing_from_metadata(ticker: str, meta: dict) -> Listing:
         ticker=ticker,
         name=str(name),
         kind=_KINDS.get(str(meta.get("instrumentType", "")).upper(), "Stock"),
-        exchange=_EXCHANGES.get(exchange, exchange),
+        exchange=fmt.exchange(exchange),
         currency=str(meta.get("currency") or "USD"),
     )
 

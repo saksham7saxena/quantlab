@@ -85,8 +85,8 @@ def fresh_test(first_beat: bool, last_beat: bool, compare: str = "hold") -> str:
     if not first_beat and not last_beat:
         return f"It trailed {other} in both parts."
     if first_beat:
-        return ("It only won in the first part. If you tuned the settings while looking at the results, "
-                "treat this as a warning: the edge didn't carry over.")
+        return ("It only won in the first part, so the edge didn't carry over. If you tuned the settings, "
+                "treat this as a warning.")
     return ("It only won in the last part, so the result depends a lot on which years you pick.")
 
 
@@ -105,7 +105,7 @@ def daily_moves(ticker: str, d: DistributionStats) -> str:
     )
     if d.tail_expected > 0 and d.tail_count > 1.5 * d.tail_expected:
         text += (
-            f" Huge moves were far more common than a textbook bell curve predicts: "
+            f" Huge moves were far more common than a bell curve predicts: "
             f"{_b(str(d.tail_count))} very large days against about {d.tail_expected:.0f} expected."
         )
     return text
@@ -127,7 +127,7 @@ def volatility(v: VolatilitySummary) -> str:
     )
     return (
         f"The price swings about {_b(fmt.pct(v.annualized, 0))} a year on average. A broad index fund "
-        f"is usually 15% to 20%. At the end of the range it was {_b(level)}, at "
+        f"is usually 15% to 20%. By the end of the range it was {_b(level)}, at "
         f"{fmt.pct(v.current_21d, 0)}."
     )
 
@@ -144,10 +144,10 @@ def streaks(table: pd.DataFrame, base_rate: float) -> str:
              f"({int(row['n'])} cases).")
     sig = usable[usable["p_value"] < ALPHA]
     if sig.empty:
-        text += " That difference is small enough to be chance, so a losing streak gave no real edge."
+        text += " That's small enough to be chance, so losing streaks gave no real edge."
     else:
-        text += (" That difference is unlikely to be chance alone, but patterns like this often "
-                 "fade. Check it on a different time range before relying on it.")
+        text += (" That's unlikely to be chance alone, but patterns like this often fade. "
+                 "Check another time range before relying on it.")
     return text
 
 
@@ -157,11 +157,9 @@ def predictability(acf: AutocorrResult, abs_acf: AutocorrResult, vr: pd.DataFram
     if abs(lag1) <= acf.conf:
         direction = "Mostly random. Yesterday's direction told you almost nothing about today's."
     elif lag1 < 0:
-        direction = ("Slightly more likely to reverse than continue the next day, but the effect "
-                     "is too small to trade on after fees.")
+        direction = "Slightly more likely to reverse than continue the next day, but too small to trade on after fees."
     else:
-        direction = ("Slightly more likely to continue than reverse the next day, but the effect "
-                     "is too small to trade on after fees.")
+        direction = "Slightly more likely to continue than reverse the next day, but too small to trade on after fees."
     sig_vr = vr[vr["p_value"] < ALPHA] if len(vr) else vr
     if len(sig_vr):
         h = int(sig_vr.iloc[0]["horizon"])
@@ -169,7 +167,7 @@ def predictability(acf: AutocorrResult, abs_acf: AutocorrResult, vr: pd.DataFram
         direction += f" Over {h}-day stretches, moves tended to {kind}."
 
     clustered = (abs_acf.acf > abs_acf.conf).sum() >= len(abs_acf.lags) // 2
-    size = ("Yes. Big moves tend to come in bunches, so a wild day is often followed by another."
+    size = ("Yes. Big moves come in bunches: a wild day is often followed by another."
             if clustered else "Not much. A wild day wasn't usually followed by another.")
     return direction, size
 

@@ -74,3 +74,16 @@ def price(x, code: str | None = "USD", digits: int = 2) -> str:
     if not _ok(x):
         return DASH
     return f"{MINUS if x < 0 else ''}{currency_symbol(code)}{abs(x):,.{digits}f}"
+
+
+# Exchange names as people say them. Yahoo uses several spellings for the same market.
+EXCHANGES = {
+    "NasdaqGS": "Nasdaq", "NasdaqGM": "Nasdaq", "NasdaqCM": "Nasdaq", "NASDAQ": "Nasdaq", "NMS": "Nasdaq",
+    "NYSEArca": "NYSE Arca", "NYQ": "NYSE", "PCX": "NYSE Arca", "Cboe US": "Cboe", "BATS": "Cboe",
+    "NSE": "NSE India", "Bombay": "BSE India", "Tokyo Stock Exchange": "Tokyo", "OTC Markets": "OTC",
+}
+
+
+def exchange(raw: str | None) -> str:
+    raw = (raw or "").strip()
+    return EXCHANGES.get(raw, raw)
