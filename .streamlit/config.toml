@@ -1,0 +1,35 @@
+[theme]
+base = "light"
+primaryColor = "#533afd"
+backgroundColor = "#f6f9fc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0d253d"
+borderColor = "#d3dde8"
+dataframeBorderColor = "#e3e8ee"
+dataframeHeaderBackgroundColor = "#f6f9fc"
+dataframeHeaderTextColor = "#64748d"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "6px"
+buttonRadius = "full"
+baseFontSize = 15
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap"
+greenColor = "#0e8a4a"
+redColor = "#df1b41"
+blueColor = "#0b8ddf"
+linkColor = "#533afd"
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f9fc"
+
+[server]
+headless = true
+address = "localhost"  # only reachable from this computer
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
